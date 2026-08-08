@@ -9,31 +9,63 @@ const axios = require('axios');
 
 const getLocationFromIP = async (ip) => {
   try {
-    if (ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1') {
+    // Handle localhost IPs
+    if (ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1' || ip.startsWith('::ffff:127.') || ip.startsWith('127.')) {
       return { 
-        country: 'Local', 
-        city: 'Localhost', 
-        lat: 40.7128, 
-        lon: -74.0060,
-        region: 'Local Network'
+        country: 'India', 
+        countryCode: 'IN',
+        city: 'Raipur', 
+        region: 'Chhattisgarh',
+        lat: 21.2333, 
+        lon: 81.6333,
+        timezone: 'Asia/Kolkata',
+        isp: 'Local Network',
+        org: 'Localhost',
+        zip: 'N/A'
       };
     }
     
-    const response = await axios.get(`http://ip-api.com/json/${ip}?fields=status,country,city,lat,lon,regionName`);
+    // Use ip-api.com for geolocation (free, no API key needed)
+    console.log(`📍 Fetching location for IP: ${ip}`);
+    const response = await axios.get(
+      `http://ip-api.com/json/${ip}?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,query`,
+      { timeout: 5000 }
+    );
     
     if (response.data.status === 'success') {
-      return {
+      const location = {
         country: response.data.country || 'Unknown',
+        countryCode: response.data.countryCode || 'XX',
         city: response.data.city || 'Unknown',
+        region: response.data.regionName || 'Unknown',
         lat: response.data.lat || 0,
         lon: response.data.lon || 0,
-        region: response.data.regionName || 'Unknown'
+        timezone: response.data.timezone || 'UTC',
+        isp: response.data.isp || 'Unknown ISP',
+        org: response.data.org || 'Unknown',
+        zip: response.data.zip || 'N/A'
       };
+      console.log(`✅ Location found: ${location.city}, ${location.country}`);
+      return location;
+    } else {
+      console.log(`⚠️ IP-API returned: ${response.data.message}`);
+      throw new Error(response.data.message || 'Location lookup failed');
     }
-    
-    return { country: 'Unknown', city: 'Unknown', lat: 0, lon: 0, region: 'Unknown' };
   } catch (error) {
-    return { country: 'Unknown', city: 'Unknown', lat: 0, lon: 0, region: 'Unknown' };
+    console.error('❌ Error fetching location:', error.message);
+    // Return default location on error
+    return { 
+      country: 'Unknown', 
+      countryCode: 'XX',
+      city: 'Unknown', 
+      region: 'Unknown',
+      lat: 0, 
+      lon: 0,
+      timezone: 'UTC',
+      isp: 'Unknown',
+      org: 'Unknown',
+      zip: 'N/A'
+    };
   }
 };
 
@@ -62,6 +94,19 @@ const logAttack = async (email, ip, device, attackType, riskLevel, io) => {
       });
       
       io.emit('newAttack', log);
+
+      // Emit updated user stats
+      try {
+        const updatedUser = await User.findOne({ email: email.toLowerCase() });
+        if (updatedUser) {
+          io.emit('riskScoreUpdate', {
+            email: updatedUser.email,
+            riskScore: updatedUser.riskScore,
+            loginAttempts: updatedUser.loginAttempts,
+            isLocked: updatedUser.isLocked
+          });
+        }
+      } catch(e) {}
     }
     
     return log;
@@ -109,6 +154,7 @@ exports.register = async (req, res) => {
       { expiresIn: '24h' }
     );
     
+    // Store initial session
     user.activeSessions.push({
       token,
       deviceInfo: device,
@@ -146,8 +192,17 @@ exports.login = async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
     
+    // Track rapid login attempts
+    const isRapid = riskEngine.isRapidAttempt(ip + email);
+    
+    const user = await User.findOne({ email: email.toLowerCase() });
+
     // Check if IP is blocked
     if (securityController.isIPBlocked(ip)) {
+      if (user) {
+        user.riskScore = Math.min(100, (user.riskScore || 0) + 10);
+        await user.save();
+      }
       await logAttack(email, ip, device, '🚫 Login attempt from BLOCKED IP', 'critical', io);
       return res.status(403).json({ 
         error: 'This IP address has been temporarily blocked due to security concerns',
@@ -155,14 +210,22 @@ exports.login = async (req, res) => {
       });
     }
     
-    // Track rapid login attempts
-    const isRapid = riskEngine.isRapidAttempt(ip + email);
-    
-    const user = await User.findOne({ email: email.toLowerCase() });
-    
     if (!user) {
       await logAttack(email, ip, device, '❌ Failed login - User not found', 'low', io);
       return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    
+    // Auto-unlock if lock period expired
+    if (user.isLocked && user.lockUntil && user.lockUntil < new Date()) {
+      console.log(`🔓 Auto-unlocking account for ${user.email} - lock period expired`);
+      user.isLocked = false;
+      user.lockUntil = undefined;
+      user.panicMode = false;
+      user.riskScore = 0;
+      user.loginAttempts = 0;
+      user.requiresVerification = false;
+      user.requiresPasswordChange = false;
+      await user.save();
     }
     
     // Check if account requires verification after panic mode
@@ -212,7 +275,8 @@ exports.login = async (req, res) => {
     const isMatch = await user.comparePassword(password);
     
     if (!isMatch) {
-      await user.incrementLoginAttempts();
+      // Increment attempts first
+      user.loginAttempts += 1;
       
       const currentLocation = await getLocationFromIP(ip);
       const impossibleTravel = riskEngine.detectImpossibleTravel(
@@ -231,8 +295,36 @@ exports.login = async (req, res) => {
       };
       
       const riskResult = riskEngine.calculateRiskScore(riskFactors);
-      const riskScore = riskResult.score;
+      const riskScore = typeof riskResult === 'object' ? riskResult.score : riskResult;
       const riskLevel = riskEngine.getRiskLevel(riskScore);
+      
+      // Save updated risk score and attempts together
+      user.riskScore = riskScore;
+      if (riskScore >= 80) {
+        user.isLocked = true;
+      }
+      await user.save();
+      console.log(`📊 User ${email} - attempts: ${user.loginAttempts}, riskScore: ${riskScore}`);
+
+      if (io) {
+        // Emit risk score update only to this user
+        io.to(`email_${user.email}`).emit('riskScoreUpdate', {
+          email: user.email,
+          riskScore: user.riskScore,
+          loginAttempts: user.loginAttempts,
+          isLocked: user.isLocked
+        });
+
+        if (riskScore >= 80) {
+          io.to(`email_${user.email}`).emit('force_logout', {
+            userId: user._id.toString(),
+            email: user.email,
+            message: `Account auto-locked. Risk score reached ${riskScore}/100.`,
+            reason: 'auto_lock',
+            timestamp: new Date()
+          });
+        }
+      }
       
       if (user.loginAttempts >= 5) {
         await logAttack(email, ip, device, '🚨 BRUTE FORCE ATTACK DETECTED', 'critical', io);
@@ -277,9 +369,9 @@ exports.login = async (req, res) => {
     };
     
     const successRiskResult = riskEngine.calculateRiskScore(successRiskFactors);
-    const riskScore = successRiskResult.score;
+    const riskScore = typeof successRiskResult === 'object' ? successRiskResult.score : successRiskResult;
     const riskLevel = riskEngine.getRiskLevel(riskScore);
-    const riskReasons = successRiskResult.reasons;
+    const riskReasons = typeof successRiskResult === 'object' ? successRiskResult.reasons : [];
     
     user.riskScore = riskScore;
     
@@ -288,11 +380,19 @@ exports.login = async (req, res) => {
       await user.save();
       await logAttack(email, ip, device, '🔒 HIGH RISK LOGIN - Account auto-locked', 'critical', io);
       
-      io.emit('accountLocked', {
+      io.to(`email_${user.email}`).emit('accountLocked', {
         userId: user._id.toString(),
         email: user.email,
         riskScore,
         reasons: riskReasons,
+        timestamp: new Date()
+      });
+
+      io.to(`email_${user.email}`).emit('force_logout', {
+        userId: user._id.toString(),
+        email: user.email,
+        message: `Account auto-locked. Risk score reached ${riskScore}/100.`,
+        reason: 'auto_lock',
         timestamp: new Date()
       });
       
@@ -520,6 +620,32 @@ exports.getProfile = async (req, res) => {
         lastLogin: user.lastLogin,
         knownDevices: user.knownDevices.length,
         knownIPs: user.knownIPs.length
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+exports.getProfileFull = async (req, res) => {
+  try {
+    const user = req.user;
+    res.json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        riskScore: user.riskScore,
+        isLocked: user.isLocked,
+        lastLogin: user.lastLogin,
+        knownDevices: user.knownDevices.length,
+        knownIPs: user.knownIPs.length,
+        activeSessions: (user.activeSessions || []).map(s => ({
+          ipAddress: s.ipAddress,
+          deviceInfo: s.deviceInfo,
+          createdAt: s.createdAt
+        }))
       }
     });
   } catch (error) {

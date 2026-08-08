@@ -9,5 +9,6 @@ router.post('/forgot-password', authController.forgotPassword);
 router.post('/reset-password', authController.resetPassword);
 router.post('/change-password', authController.changePassword);
 router.get('/profile', authMiddleware, authController.getProfile);
+router.get('/profile-full', authMiddleware, authController.getProfileFull);
 
 module.exports = router;

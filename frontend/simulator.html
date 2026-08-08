@@ -3,74 +3,770 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DDS - Attack Simulator</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Attack Simulator — DDS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-subtle: rgba(37,99,235,0.08);
+      --primary-border: rgba(37,99,235,0.2);
+      --success: #059669;
+      --success-subtle: rgba(5,150,105,0.08);
+      --success-border: rgba(5,150,105,0.2);
+      --danger: #dc2626;
+      --danger-subtle: rgba(220,38,38,0.08);
+      --danger-border: rgba(220,38,38,0.2);
+      --warning: #d97706;
+      --warning-subtle: rgba(217,119,6,0.08);
+      --warning-border: rgba(217,119,6,0.2);
+      --purple: #7c3aed;
+      --purple-subtle: rgba(124,58,237,0.08);
+      --purple-border: rgba(124,58,237,0.2);
+      --pink: #db2777;
+      --pink-subtle: rgba(219,39,119,0.08);
+      --pink-border: rgba(219,39,119,0.2);
+      --dark: #0f172a;
+      --dark-2: #1e293b;
+      --dark-3: #334155;
+      --dark-4: #475569;
+      --gray-1: #64748b;
+      --gray-2: #94a3b8;
+      --gray-3: #cbd5e1;
+      --gray-4: #e2e8f0;
+      --gray-5: #f1f5f9;
+      --gray-6: #f8fafc;
+      --white: #ffffff;
+      --header-h: 60px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--gray-6);
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    /* ── HEADER ─────────────────────────────────────────────── */
+    .sim-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-4);
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+    }
+
+    .sim-header-left { display: flex; align-items: center; gap: 0.875rem; }
+
+    .sim-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .sim-logo-mark {
+      width: 28px; height: 28px;
+      background: var(--primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sim-logo-text {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+    }
+
+    .sim-divider { width: 1px; height: 18px; background: var(--gray-4); }
+
+    .sim-page-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--gray-1);
+    }
+
+    .sim-header-right { display: flex; align-items: center; gap: 0.5rem; }
+
+    .sim-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0 0.875rem;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-4);
+      background: var(--white);
+      color: var(--dark);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s, border-color 0.12s;
+      font-family: inherit;
+    }
+
+    .sim-btn:hover { background: var(--gray-5); border-color: var(--gray-3); }
+
+    .sim-btn.primary {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .sim-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+    /* ── LAYOUT ─────────────────────────────────────────────── */
+    .sim-layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .sim-left { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* ── PAGE HEADER ────────────────────────────────────────── */
+    .sim-page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .sim-page-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .sim-page-sub { font-size: 0.875rem; color: var(--gray-1); }
+
+    /* ── WARNING BANNER ─────────────────────────────────────── */
+    .sim-warning {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--warning-subtle);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+      color: #92400e;
+      font-weight: 500;
+    }
+
+    .sim-warning svg { flex-shrink: 0; color: var(--warning); }
+
+    /* ── ATTACK GRID ────────────────────────────────────────── */
+    .attack-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .attack-card {
+      background: var(--white);
+      border: 1px solid var(--gray-4);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .attack-card:hover { box-shadow: var(--shadow-md); border-color: var(--gray-3); }
+
+    .attack-card-header {
+      padding: 1rem 1.25rem 0.875rem;
+      border-bottom: 1px solid var(--gray-4);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .attack-card-icon {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .attack-card-icon.red { background: var(--danger-subtle); color: var(--danger); }
+    .attack-card-icon.yellow { background: var(--warning-subtle); color: var(--warning); }
+    .attack-card-icon.purple { background: var(--purple-subtle); color: var(--purple); }
+    .attack-card-icon.pink { background: var(--pink-subtle); color: var(--pink); }
+
+    .attack-card-title { font-size: 0.875rem; font-weight: 700; color: var(--dark); }
+    .attack-card-desc { font-size: 0.75rem; color: var(--gray-1); margin-top: 0.125rem; }
+
+    .attack-card-body {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .sim-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--gray-4);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-family: inherit;
+      color: var(--dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .sim-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-subtle);
+    }
+
+    .sim-input::placeholder { color: var(--gray-2); }
+
+    .attack-btn {
+      width: 100%;
+      padding: 0.5625rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s;
+      font-family: inherit;
+      margin-top: 0.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .attack-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .attack-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .attack-btn.red { background: var(--danger); color: var(--white); }
+    .attack-btn.red:hover:not(:disabled) { background: #b91c1c; }
+
+    .attack-btn.yellow { background: var(--warning); color: var(--white); }
+    .attack-btn.yellow:hover:not(:disabled) { background: #b45309; }
+
+    .attack-btn.purple { background: var(--purple); color: var(--white); }
+    .attack-btn.purple:hover:not(:disabled) { background: #6d28d9; }
+
+    .attack-btn.pink { background: var(--pink); color: var(--white); }
+    .attack-btn.pink:hover:not(:disabled) { background: #be185d; }
+
+    .btn-spinner {
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── CONTROLS BAR ───────────────────────────────────────── */
+    .sim-controls {
+      background: var(--white);
+      border: 1px solid var(--gray-4);
+      border-radius: var(--radius-lg);
+      padding: 0.875rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .sim-controls-left { display: flex; align-items: center; gap: 0.75rem; }
+    .sim-controls-title { font-size: 0.875rem; font-weight: 700; color: var(--dark); }
+
+    .sim-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      color: var(--gray-1);
+      font-weight: 500;
+    }
+
+    .sim-stat-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .sim-controls-actions { display: flex; gap: 0.5rem; }
+
+    /* ── LOG PANEL ──────────────────────────────────────────── */
+    .log-panel {
+      background: var(--white);
+      border: 1px solid var(--gray-4);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+
+    .log-panel-header {
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--gray-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .log-panel-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .log-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1875rem 0.5rem;
+      background: var(--success-subtle);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+      border-radius: 50px;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .log-live-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .log-panel-body {
+      height: 540px;
+      overflow-y: auto;
+      background: var(--dark);
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.75rem;
+      padding: 0.75rem;
+    }
+
+    .log-panel-body::-webkit-scrollbar { width: 3px; }
+    .log-panel-body::-webkit-scrollbar-track { background: transparent; }
+    .log-panel-body::-webkit-scrollbar-thumb { background: var(--dark-3); border-radius: 4px; }
+
+    .log-entry {
+      display: flex;
+      gap: 0.625rem;
+      padding: 0.3125rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 1px;
+      line-height: 1.55;
+      transition: background 0.1s;
+    }
+
+    .log-entry:hover { background: rgba(255,255,255,0.04); }
+
+    .log-time { color: var(--dark-4); white-space: nowrap; flex-shrink: 0; user-select: none; }
+    .log-prefix { flex-shrink: 0; }
+    .log-message { flex: 1; word-break: break-all; }
+
+    .log-info .log-message { color: var(--gray-2); }
+    .log-success .log-message { color: #34d399; }
+    .log-error .log-message { color: #f87171; }
+    .log-warning .log-message { color: #fbbf24; }
+
+    .log-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 0.5rem;
+      color: var(--dark-4);
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .log-empty-icon { font-size: 1.5rem; opacity: 0.5; }
+    .log-empty-text { font-size: 0.75rem; }
+
+    /* ── AUTH BANNER ─────────────────────────────────────────── */
+    .sim-auth-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--primary-subtle);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+      color: #1e40af;
+      font-weight: 500;
+    }
+
+    .sim-auth-banner a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .sim-auth-banner a:hover { text-decoration: underline; }
+
+    /* ── STATS ROW ───────────────────────────────────────────── */
+    .sim-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+
+    .sim-stat-card {
+      background: var(--white);
+      border: 1px solid var(--gray-4);
+      border-radius: var(--radius-lg);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sim-stat-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sim-stat-icon.red { background: var(--danger-subtle); color: var(--danger); }
+    .sim-stat-icon.yellow { background: var(--warning-subtle); color: var(--warning); }
+    .sim-stat-icon.purple { background: var(--purple-subtle); color: var(--purple); }
+    .sim-stat-icon.pink { background: var(--pink-subtle); color: var(--pink); }
+
+    .sim-stat-info { min-width: 0; }
+    .sim-stat-value { font-size: 1.25rem; font-weight: 800; color: var(--dark); line-height: 1; }
+    .sim-stat-label { font-size: 0.6875rem; color: var(--gray-1); font-weight: 500; margin-top: 0.2rem; }
+
+    /* ── PROGRESS BAR ────────────────────────────────────────── */
+    .attack-progress {
+      margin-top: 0.375rem;
+      display: none;
+    }
+
+    .attack-progress.visible { display: block; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6875rem;
+      color: var(--gray-1);
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--gray-4);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-fill.red { background: var(--danger); }
+    .progress-fill.pink { background: var(--pink); }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .sim-layout { grid-template-columns: 1fr; }
+      .log-panel { position: static; }
+    }
+
+    @media (max-width: 768px) {
+      .sim-stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .attack-grid { grid-template-columns: 1fr; }
+      .sim-layout { padding: 1rem; }
+      .sim-stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <nav>
-      <div class="logo">🛡️ DDS</div>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="dashboard.html">Dashboard</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="login.html">Login</a></li>
-      </ul>
-    </nav>
+
+  <!-- Header -->
+  <header class="sim-header">
+    <div class="sim-header-left">
+      <a href="index.html" class="sim-logo">
+        <div class="sim-logo-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" fill="white"/></svg>
+        </div>
+        <span class="sim-logo-text">DDS</span>
+      </a>
+      <div class="sim-divider"></div>
+      <span class="sim-page-label">Attack Simulator</span>
+    </div>
+    <div class="sim-header-right">
+      <a href="dashboard.html" class="sim-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+        Dashboard
+      </a>
+    </div>
   </header>
 
-  <div class="simulator-container" style="padding: 120px 20px 40px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); min-height: 100vh;">
-    <div class="container" style="max-width: 1000px; margin: 0 auto;">
-      <h1 style="text-align: center; color: #1f2937; margin-bottom: 10px; font-size: 2.5rem;">🛡️ Attack Simulator</h1>
-      <p style="text-align: center; color: #6b7280; margin-bottom: 40px; font-size: 1.1rem;">
-        Test the DDS security system by simulating various attack scenarios
-      </p>
+  <!-- Layout -->
+  <div class="sim-layout">
+    <div class="sim-left">
 
-      <div class="simulator-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px;">
-        <div class="simulator-card" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05);">
-          <h3 style="color: #1f2937; margin-bottom: 15px; font-size: 1.3rem;">🔥 Brute Force Attack</h3>
-          <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.9rem;">Simulate multiple login attempts with wrong passwords</p>
-          <input type="email" id="bruteEmail" placeholder="Target Email" value="test@example.com" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <input type="password" id="brutePassword" placeholder="Wrong Password Base" value="wrongpass" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <input type="number" id="bruteCount" placeholder="Number of Attempts" value="5" min="1" max="20" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <button onclick="simulateBruteForce()" style="width: 100%; padding: 12px; background: linear-gradient(45deg, #ef4444, #dc2626); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease;">Start Brute Force</button>
-        </div>
-
-        <div class="simulator-card" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05);">
-          <h3 style="color: #1f2937; margin-bottom: 15px; font-size: 1.3rem;">💉 SQL Injection</h3>
-          <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.9rem;">Test SQL injection detection and prevention</p>
-          <input type="text" id="sqlInput" placeholder="SQL Payload" value="' OR '1'='1" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <button onclick="simulateSQLInjection()" style="width: 100%; padding: 12px; background: linear-gradient(45deg, #f59e0b, #d97706); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease;">Execute SQL Injection</button>
-        </div>
-
-        <div class="simulator-card" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05);">
-          <h3 style="color: #1f2937; margin-bottom: 15px; font-size: 1.3rem;">⚡ XSS Attack</h3>
-          <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.9rem;">Simulate cross-site scripting attempts</p>
-          <input type="text" id="xssInput" placeholder="XSS Payload" value="<script>alert('XSS')</script>" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <button onclick="simulateXSS()" style="width: 100%; padding: 12px; background: linear-gradient(45deg, #8b5cf6, #7c3aed); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease;">Execute XSS</button>
-        </div>
-
-        <div class="simulator-card" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05);">
-          <h3 style="color: #1f2937; margin-bottom: 15px; font-size: 1.3rem;">🌊 DDoS Simulation</h3>
-          <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.9rem;">Simulate distributed denial of service attacks</p>
-          <input type="number" id="ddosRequests" placeholder="Number of Requests" value="10" min="1" max="50" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-          <button onclick="simulateDDoS()" style="width: 100%; padding: 12px; background: linear-gradient(45deg, #ec4899, #db2777); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease;">Start DDoS</button>
+      <!-- Page Header -->
+      <div class="sim-page-header">
+        <div>
+          <div class="sim-page-title">Attack Simulator</div>
+          <div class="sim-page-sub">Test the DDS security system by simulating various attack scenarios in real-time</div>
         </div>
       </div>
 
-      <div class="simulator-controls" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 30px;">
-        <h3 style="color: #1f2937; margin-bottom: 15px;">🎛️ Simulation Controls</h3>
-        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-          <button onclick="clearLog()" style="padding: 10px 20px; background: #6b7280; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">🗑️ Clear Log</button>
-          <button onclick="exportLog()" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">📄 Export Log</button>
+      <!-- Auth Banner -->
+      <div id="authBanner" class="sim-auth-banner" style="display:none">
+        <span>⚠️ You are not logged in. <a href="login.html">Login</a> to use Brute Force simulation with your account.</span>
+        <span id="authUserInfo" style="display:none; color: var(--success); font-weight:700;"></span>
+      </div>
+
+      <!-- Warning -->
+      <div class="sim-warning">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>This tool is for <strong>demo and testing purposes only</strong>. All simulations are logged for security monitoring.</span>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="sim-stats-row">
+        <div class="sim-stat-card">
+          <div class="sim-stat-icon red">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div class="sim-stat-info">
+            <div class="sim-stat-value" id="statBrute">0</div>
+            <div class="sim-stat-label">Brute Force</div>
+          </div>
+        </div>
+        <div class="sim-stat-card">
+          <div class="sim-stat-icon yellow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div class="sim-stat-info">
+            <div class="sim-stat-value" id="statSQL">0</div>
+            <div class="sim-stat-label">SQL Injections</div>
+          </div>
+        </div>
+        <div class="sim-stat-card">
+          <div class="sim-stat-icon purple">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+          </div>
+          <div class="sim-stat-info">
+            <div class="sim-stat-value" id="statXSS">0</div>
+            <div class="sim-stat-label">XSS Attacks</div>
+          </div>
+        </div>
+        <div class="sim-stat-card">
+          <div class="sim-stat-icon pink">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div class="sim-stat-info">
+            <div class="sim-stat-value" id="statDDoS">0</div>
+            <div class="sim-stat-label">DDoS Requests</div>
+          </div>
         </div>
       </div>
 
-      <div id="log" style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-height: 500px; overflow-y: auto; font-family: 'Monaco', 'Menlo', monospace; font-size: 13px; color: #374151; border: 1px solid rgba(0,0,0,0.05);">
-        <h3 style="margin-bottom: 15px; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">📋 Simulation Log</h3>
+      <!-- Attack Cards -->
+      <div class="attack-grid">
+
+        <!-- Brute Force -->
+        <div class="attack-card">
+          <div class="attack-card-header">
+            <div class="attack-card-icon red">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+            </div>
+            <div>
+              <div class="attack-card-title">Brute Force Attack</div>
+              <div class="attack-card-desc">Multiple login attempts with wrong passwords</div>
+            </div>
+          </div>
+          <div class="attack-card-body">
+            <input class="sim-input" type="email" id="bruteEmail" placeholder="Target email address">
+            <input class="sim-input" type="password" id="brutePassword" value="wrongpass" placeholder="Wrong password base">
+            <input class="sim-input" type="number" id="bruteCount" value="5" min="1" max="20" placeholder="Number of attempts">
+            <button class="attack-btn red" id="bruteBtn" onclick="simulateBruteForce(this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Start Brute Force
+            </button>
+            <div class="attack-progress" id="bruteProgress">
+              <div class="progress-label">
+                <span id="bruteProgressLabel">Progress</span>
+                <span id="bruteProgressPct">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill red" id="bruteProgressFill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQL Injection -->
+        <div class="attack-card">
+          <div class="attack-card-header">
+            <div class="attack-card-icon yellow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+            <div>
+              <div class="attack-card-title">SQL Injection</div>
+              <div class="attack-card-desc">Test SQL injection detection and prevention</div>
+            </div>
+          </div>
+          <div class="attack-card-body">
+            <input class="sim-input" type="text" id="sqlInput" value="' OR '1'='1" placeholder="SQL payload">
+            <button class="attack-btn yellow" onclick="simulateSQLInjection()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+              Execute SQL Injection
+            </button>
+          </div>
+        </div>
+
+        <!-- XSS -->
+        <div class="attack-card">
+          <div class="attack-card-header">
+            <div class="attack-card-icon purple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+            </div>
+            <div>
+              <div class="attack-card-title">XSS Attack</div>
+              <div class="attack-card-desc">Simulate cross-site scripting attempts</div>
+            </div>
+          </div>
+          <div class="attack-card-body">
+            <input class="sim-input" type="text" id="xssInput" value="&lt;script&gt;alert('XSS')&lt;/script&gt;" placeholder="XSS payload">
+            <button class="attack-btn purple" onclick="simulateXSS()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Execute XSS
+            </button>
+          </div>
+        </div>
+
+        <!-- DDoS -->
+        <div class="attack-card">
+          <div class="attack-card-header">
+            <div class="attack-card-icon pink">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div class="attack-card-title">DDoS Simulation</div>
+              <div class="attack-card-desc">Simulate distributed denial of service</div>
+            </div>
+          </div>
+          <div class="attack-card-body">
+            <input class="sim-input" type="number" id="ddosRequests" value="10" min="1" max="50" placeholder="Number of requests">
+            <button class="attack-btn pink" id="ddosBtn" onclick="simulateDDoS(this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M2 12h20"/></svg>
+              Start DDoS
+            </button>
+            <div class="attack-progress" id="ddosProgress">
+              <div class="progress-label">
+                <span id="ddosProgressLabel">Progress</span>
+                <span id="ddosProgressPct">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill pink" id="ddosProgressFill"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Controls -->
+      <div class="sim-controls">
+        <div class="sim-controls-left">
+          <span class="sim-controls-title">Simulation Controls</span>
+          <div class="sim-stat">
+            <span class="sim-stat-dot"></span>
+            <span id="logCountLabel">0 entries</span>
+          </div>
+        </div>
+        <div class="sim-controls-actions">
+          <button class="sim-btn" onclick="clearLog()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            Clear Log
+          </button>
+          <button class="sim-btn primary" onclick="exportLog()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Log
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Log Panel -->
+    <div class="log-panel">
+      <div class="log-panel-header">
+        <div class="log-panel-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          Simulation Log
+        </div>
+        <div class="log-live-badge">
+          <span class="log-live-dot"></span>
+          Live
+        </div>
+      </div>
+      <div class="log-panel-body" id="log">
         <div id="logContent"></div>
       </div>
     </div>
+
   </div>
 
   <script src="js/simulator.js"></script>
+</body>
+</html>

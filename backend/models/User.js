@@ -29,6 +29,13 @@ const userSchema = new mongoose.Schema({
     type: Boolean, 
     default: false 
   },
+  lockUntil: {
+    type: Date
+  },
+  requiresPasswordChange: {
+    type: Boolean,
+    default: false
+  },
   loginAttempts: { 
     type: Number, 
     default: 0 
@@ -41,10 +48,15 @@ const userSchema = new mongoose.Schema({
   },
   lastLoginLocation: {
     country: String,
+    countryCode: String,
     city: String,
     region: String,
     lat: Number,
-    lon: Number
+    lon: Number,
+    timezone: String,
+    isp: String,
+    org: String,
+    zip: String
   },
   knownIPs: {
     type: [String],
@@ -109,6 +121,14 @@ userSchema.pre('validate', function(next) {
 });
 
 userSchema.pre('save', async function(next) {
+  // Ensure riskScore is always a number
+  if (this.riskScore && typeof this.riskScore === 'object') {
+    this.riskScore = this.riskScore.score || 0;
+  }
+  if (typeof this.riskScore !== 'number') {
+    this.riskScore = 0;
+  }
+  
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
   next();

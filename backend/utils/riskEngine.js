@@ -18,16 +18,22 @@ class RiskEngine {
     let score = 0;
     const reasons = [];
     
-    // Brute force detection
-    if (factors.loginAttempts > 5) {
-      score += this.weights.BRUTE_FORCE;
+    // Progressive score per attempt
+    if (factors.loginAttempts >= 5) {
+      score += this.weights.BRUTE_FORCE; // +40
       reasons.push('🚨 Brute force attack detected');
-    }
-    
-    // Multiple failures
-    if (factors.loginAttempts > 3 && factors.loginAttempts <= 5) {
-      score += this.weights.MULTIPLE_FAILURES;
+    } else if (factors.loginAttempts === 4) {
+      score += 30;
+      reasons.push('⚠️ Repeated failed login attempts');
+    } else if (factors.loginAttempts === 3) {
+      score += 20;
       reasons.push('⚠️ Multiple failed login attempts');
+    } else if (factors.loginAttempts === 2) {
+      score += 10;
+      reasons.push('⚠️ Failed login attempt');
+    } else if (factors.loginAttempts === 1) {
+      score += 5;
+      reasons.push('⚠️ First failed login attempt');
     }
     
     // New device detection
@@ -74,7 +80,7 @@ class RiskEngine {
   }
 
   shouldLockAccount(score) {
-    return score > 70;
+    return score >= 80;
   }
 
   getRecommendedAction(score) {

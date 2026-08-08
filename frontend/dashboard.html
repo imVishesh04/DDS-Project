@@ -3,216 +3,526 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Security Dashboard - DDS</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
+  <title>Security Dashboard — DDS</title>
+  <link rel="stylesheet" href="css/dashboard.css?v=12">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="dashboard-page">
-  <!-- Dashboard Header -->
-  <header class="dashboard-header">
-    <div class="header-content">
+
+  <!-- ─── PANIC MODAL ──────────────────────────────────────── -->
+  <div class="modal-overlay" id="panicModal">
+    <div class="modal">
+      <div class="modal-icon-wrap danger">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="modal-title">Activate Panic Mode?</div>
+      <div class="modal-desc">This will immediately lock your account, terminate <strong>all active sessions</strong> across every device, and block suspicious IPs. This action cannot be undone without a verification code.</div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closePanicModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Cancel
+        </button>
+        <button class="modal-btn confirm" id="panicConfirmBtn" onclick="confirmPanic()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+          Yes, Activate Panic
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="sidebar-logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" fill="white"/></svg>
+      </div>
+      <span class="sidebar-logo-text">DDS</span>
+      <span class="sidebar-logo-sub">v2.0</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-label">Overview</span>
+      <button class="sidebar-link active" onclick="showPage('overview')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <a class="sidebar-link" href="simulator.html" target="_blank">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>
+        Attack Simulator
+      </a>
+
+      <span class="sidebar-section-label">Security</span>
+      <button class="sidebar-link" onclick="showPage('alerts')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Live Alerts
+        <span class="sidebar-link-badge" id="alertBadge" style="display:none">0</span>
+      </button>
+      <button class="sidebar-link" onclick="showPage('map')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+        Attack Map
+      </button>
+      <button class="sidebar-link" onclick="showPage('logs')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Attack Logs
+      </button>
+      <span class="sidebar-section-label">Insights</span>
+      <button class="sidebar-link" onclick="showPage('sessions')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Active Sessions
+      </button>
+      <button class="sidebar-link" onclick="showPage('geoheat')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Geo Heatmap
+      </button>
+      <button class="sidebar-link" onclick="showPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Notifications
+      </button>
+      <button class="sidebar-link" onclick="showPage('export')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Reports
+      </button>
+      <button class="sidebar-link" onclick="showPage('heatmap')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Activity Heatmap
+      </button>
+
+      <button class="sidebar-link sidebar-theme-toggle" onclick="toggleDarkMode()" id="themeToggleBtn">
+        <svg class="nav-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+      <button class="sidebar-link" onclick="handleLogout()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarName">Loading...</div>
+          <div class="sidebar-user-email" id="sidebarEmail">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─────────────────────────────────────────────── -->
+  <div class="dashboard-main">
+
+    <!-- Top Header -->
+    <header class="dashboard-header">
       <div class="header-left">
-        <h1 class="header-title">
-          <span class="icon">🛡️</span>
-          DDS Dashboard
-        </h1>
-        <div class="user-info">
-          <div class="user-avatar" id="userAvatar">U</div>
-          <div class="user-details">
-            <h4 id="userName">User Name</h4>
-            <p id="userEmail">user@example.com</p>
-          </div>
+        <div class="header-titles">
+          <div class="header-title" id="pageTitle">Security Dashboard</div>
+          <div class="header-subtitle" id="pageSubtitle">Real-time threat monitoring & protection</div>
         </div>
       </div>
-      
-      <div class="header-actions">
-        <button class="btn btn-panic" id="panicBtn">
-          🚨 PANIC BUTTON
+      <div class="header-right">
+        <div class="connection-badge" id="connectionStatus">
+          <span class="connection-dot"></span>
+          <span>Live</span>
+        </div>
+        <div class="live-attack-counter" id="liveAttackCounter" title="Attacks this session">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          <span id="liveAttackCount">0</span>
+        </div>
+        <button class="btn-header-icon" onclick="refreshDashboard()" title="Refresh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
-        <button class="btn btn-secondary" id="logoutBtn">
-          Logout
+        <button class="btn-panic-header" id="panicBtn" onclick="openPanicModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Panic
+        </button>
+        <button class="btn-header-icon" id="logoutBtn" title="Logout" onclick="handleLogout()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Dashboard Container -->
-  <div class="dashboard-container">
-    <!-- Stats Grid -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Risk Score</span>
-          <span class="stat-icon">📊</span>
-        </div>
-        <div class="stat-value" id="riskScore">0</div>
-        <div class="stat-change neutral">
-          <span>Current threat level</span>
-        </div>
-        <div class="risk-indicator">
-          <div class="risk-bar">
-            <div class="risk-fill low" id="riskFill" style="width: 0%"></div>
+    <!-- ═══ PAGE: OVERVIEW ═══════════════════════════════════ -->
+    <div class="page active" id="page-overview">
+      <div class="dashboard-container">
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card stat-risk">
+            <div class="stat-header">
+              <span class="stat-label">Risk Score</span>
+              <div class="stat-icon-wrap blue">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="riskScore">0</div>
+            <div class="risk-indicator">
+              <div class="risk-bar"><div class="risk-fill low" id="riskFill" style="width:0%"></div></div>
+              <span class="risk-label low" id="riskLabel">LOW RISK</span>
+            </div>
           </div>
-          <div class="risk-label" id="riskLabel">LOW RISK</div>
-        </div>
-      </div>
 
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Account Status</span>
-          <span class="stat-icon">🔒</span>
-        </div>
-        <div class="stat-value" style="font-size: 1.5rem;">
-          <span class="status-badge active" id="accountStatus">
-            <span class="status-dot active"></span>
-            ACTIVE
-          </span>
-        </div>
-        <div class="stat-change positive">
-          <span>✓ Account secured</span>
-        </div>
-      </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Account Status</span>
+              <div class="stat-icon-wrap green">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" style="font-size:1rem;padding-top:0.125rem;">
+              <span class="status-badge active" id="accountStatus">
+                <span class="status-dot"></span> ACTIVE
+              </span>
+            </div>
+            <div class="stat-desc" style="margin-top:0.5rem;">Account secured</div>
+          </div>
 
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Total Attacks</span>
-          <span class="stat-icon">⚠️</span>
-        </div>
-        <div class="stat-value" id="totalAttacks">0</div>
-        <div class="stat-change neutral">
-          <span>Detected threats</span>
-        </div>
-      </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Total Attacks</span>
+              <div class="stat-icon-wrap red">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="totalAttacks">0</div>
+            <div class="stat-desc">Detected threats</div>
+          </div>
 
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Login Attempts</span>
-          <span class="stat-icon">🔑</span>
-        </div>
-        <div class="stat-value" id="loginAttempts">0</div>
-        <div class="stat-change neutral">
-          <span>Failed attempts</span>
-        </div>
-      </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Login Attempts</span>
+              <div class="stat-icon-wrap yellow">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="loginAttempts">0</div>
+            <div class="stat-desc">Failed attempts</div>
+          </div>
 
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Critical Alerts</span>
-          <span class="stat-icon">🚨</span>
-        </div>
-        <div class="stat-value" id="criticalAttacks">0</div>
-        <div class="stat-change negative">
-          <span>High priority</span>
-        </div>
-      </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Critical Alerts</span>
+              <div class="stat-icon-wrap purple">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="criticalAttacks">0</div>
+            <div class="stat-desc">High priority</div>
+          </div>
 
-      <div class="stat-card">
-        <div class="stat-header">
-          <span class="stat-label">Trusted Devices</span>
-          <span class="stat-icon">📱</span>
-        </div>
-        <div class="stat-value" id="trustedDevices">0</div>
-        <div class="stat-change positive">
-          <span>Known devices</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dashboard Grid -->
-    <div class="dashboard-grid">
-      <!-- Alerts Panel -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">
-            🔔 Live Security Alerts
-          </h2>
-          <span class="panel-badge">Real-time</span>
-        </div>
-        <div class="alerts-container" id="alertsContainer">
-          <div class="empty-state">
-            <div class="empty-state-icon">🛡️</div>
-            <div class="empty-state-title">No Security Alerts</div>
-            <div class="empty-state-text">Your account is secure. We'll notify you of any suspicious activity.</div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Trusted Devices</span>
+              <div class="stat-icon-wrap cyan">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+            </div>
+            <div class="stat-value" id="trustedDevices">0</div>
+            <div class="stat-desc">Known devices</div>
           </div>
         </div>
-      </div>
 
-      <!-- Quick Actions Panel -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">
-            ⚡ Quick Actions
-          </h2>
+        <!-- Recent Alerts Preview -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Recent Security Alerts
+            </div>
+            <button class="panel-badge live" onclick="showPage('alerts')" style="cursor:pointer;border:none;font-family:inherit;">
+              <span class="connection-dot"></span> View All
+            </button>
+          </div>
+          <div class="alerts-container" id="alertsContainer" style="max-height:280px;">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+              </div>
+              <div class="empty-state-title">All Clear</div>
+              <div class="empty-state-text">No threats detected. Alerts will appear here in real-time.</div>
+            </div>
+          </div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-          <button class="btn btn-panic" onclick="activatePanicMode()" style="width: 100%; justify-content: center;">
-            🚨 Activate Panic Mode
-          </button>
-          <button class="btn btn-secondary" onclick="location.reload()" style="width: 100%; justify-content: center;">
-            🔄 Refresh Dashboard
-          </button>
-          <button class="btn btn-secondary" onclick="window.open('simulator.html', '_blank')" style="width: 100%; justify-content: center;">
-            🎯 Attack Simulator
-          </button>
-        </div>
-        
-        <div style="margin-top: 2rem; padding: 1rem; background: #f9fafb; border-radius: 12px;">
-          <h4 style="margin-bottom: 0.5rem; color: #1f2937;">Security Tips</h4>
-          <ul style="font-size: 0.9rem; color: #6b7280; line-height: 1.8; padding-left: 1.5rem;">
-            <li>Enable two-factor authentication</li>
-            <li>Use strong, unique passwords</li>
-            <li>Monitor login activity regularly</li>
-            <li>Update trusted devices list</li>
-          </ul>
+
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: ALERTS ═════════════════════════════════════ -->
+    <div class="page" id="page-alerts">
+      <div class="dashboard-container">
+        <div class="panel" style="flex:1;">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Live Security Alerts
+            </div>
+            <div class="panel-badge live">
+              <span class="connection-dot"></span> Real-time
+            </div>
+          </div>
+          <div class="alerts-container" id="alertsContainerFull" style="max-height:calc(100vh - 180px);">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <div class="empty-state-title">No Alerts Yet</div>
+              <div class="empty-state-text">Security alerts will appear here in real-time as threats are detected.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Attack Map -->
-    <div class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title">
-          🌍 Live Attack Map
-        </h2>
-        <span class="panel-badge">Geolocation</span>
-      </div>
-      <div class="map-container">
-        <div id="map"></div>
-      </div>
-    </div>
-
-    <!-- Attack Logs -->
-    <div class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title">
-          📋 Attack Logs
-        </h2>
-        <span class="panel-badge" id="logsCount">0</span>
-      </div>
-      <div class="logs-container" id="logsContainer">
-        <div class="loading-container">
-          <div class="loading-spinner"></div>
-          <div class="loading-text">Loading attack logs...</div>
+    <!-- ═══ PAGE: MAP ════════════════════════════════════════ -->
+    <div class="page" id="page-map">
+      <div class="dashboard-container">
+        <div class="panel map-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+              Live Attack Map
+            </div>
+            <div class="panel-badge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Geolocation
+            </div>
+          </div>
+          <div class="map-container" style="height:calc(100vh - 180px);">
+            <div id="map"></div>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- ═══ PAGE: LOGS ═══════════════════════════════════════ -->
+    <div class="page" id="page-logs">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Attack Logs
+            </div>
+            <div class="panel-badge" id="logsCount">0 entries</div>
+          </div>
+          <div class="logs-container" id="logsContainer" style="max-height:calc(100vh - 180px);">
+            <div class="loading-container">
+              <div class="loading-spinner"></div>
+              <div class="loading-text">Loading attack logs...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: SESSIONS ═════════════════════════════════ -->
+    <div class="page" id="page-sessions">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Active Sessions
+            </div>
+            <button class="panel-badge" style="cursor:pointer;border:none;font-family:inherit;background:var(--primary-subtle);color:var(--primary);border:1px solid var(--primary-border);" onclick="loadSessions()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="sessionsContainer" style="padding:1.25rem;">
+            <div class="loading-container"><div class="loading-spinner"></div><div class="loading-text">Loading sessions...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: GEO HEATMAP ═══════════════════════════════ -->
+    <div class="page" id="page-geoheat">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Attack Origins — Top Countries
+            </div>
+            <div class="panel-badge live"><span class="connection-dot"></span> Live</div>
+          </div>
+          <div id="geoheatContainer" style="padding:1.25rem;">
+            <div class="loading-container"><div class="loading-spinner"></div><div class="loading-text">Analyzing attack origins...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: NOTIFICATIONS ═════════════════════════════ -->
+    <div class="page" id="page-settings">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Notification Settings
+            </div>
+          </div>
+          <div style="padding:1.25rem;display:flex;flex-direction:column;gap:0.75rem;" id="notifSettings"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: EXPORT ═════════════════════════════════════ -->
+    <div class="page" id="page-export">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Reports
+            </div>
+          </div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;" id="exportContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: HEATMAP ═══════════════════════════════════ -->
+    <div class="page" id="page-heatmap">
+      <div class="dashboard-container">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Activity Heatmap — Last 12 Weeks
+            </div>
+            <div class="panel-badge live"><span class="connection-dot"></span> Live</div>
+          </div>
+          <div id="heatmapContainer" style="padding:1.5rem;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard-main -->
+
+  <!-- ═══ FLOATING ACTION BUTTON ══════════════════════════════ -->
+  <div class="fab-wrap" id="fabWrap">
+    <div class="fab-actions" id="fabActions">
+      <button class="fab-action" data-tip="Panic Lockdown" onclick="openPanicModal();toggleFab()" style="--c:#dc2626">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <button class="fab-action" data-tip="Refresh Stats" onclick="refreshDashboard();toggleFab()" style="--c:#2563eb">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+      <button class="fab-action" data-tip="Attack Map" onclick="showPage('map');toggleFab()" style="--c:#7c3aed">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+      </button>
+      <button class="fab-action" data-tip="Export Report" onclick="showPage('export');toggleFab()" style="--c:#059669">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="fab-action" data-tip="Live Alerts" onclick="showPage('alerts');toggleFab()" style="--c:#d97706">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+    </div>
+    <button class="fab-main" id="fabMain" onclick="toggleFab()" title="Quick Actions">
+      <svg class="fab-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <svg class="fab-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 
   <!-- Loading Overlay -->
-  <div id="dashboardLoader" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); z-index: 9999; align-items: center; justify-content: center;">
-    <div class="loading-container">
+  <div id="dashboardLoader">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" fill="white"/></svg>
+      </div>
       <div class="loading-spinner"></div>
-      <div class="loading-text" style="color: white; font-size: 1.2rem; font-weight: 600;">Loading dashboard...</div>
+      <div class="loading-text">Loading dashboard...</div>
     </div>
   </div>
 
-  <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/map.js"></script>
   <script src="js/alerts.js"></script>
+  <script src="js/universal-logout-advanced.js"></script>
   <script src="js/dashboard.js"></script>
+  <script>
+    /* ── Page switching ── */
+    const pageMeta = {
+      overview:  { title: 'Security Dashboard',      subtitle: 'Real-time threat monitoring & protection' },
+      alerts:    { title: 'Live Security Alerts',     subtitle: 'Real-time threat notifications' },
+      map:       { title: 'Live Attack Map',           subtitle: 'Geolocation of detected threats' },
+      logs:      { title: 'Attack Logs',               subtitle: 'Full history of detected attacks' },
+      sessions:  { title: 'Active Sessions',           subtitle: 'Devices currently logged into your account' },
+      geoheat:   { title: 'Geo Heatmap',               subtitle: 'Top attack origin countries' },
+      settings:  { title: 'Notification Settings',     subtitle: 'Configure alerts and sound preferences' },
+      heatmap:   { title: 'Activity Heatmap',          subtitle: 'Attack frequency over the last 12 weeks' },
+      export:    { title: 'Export Reports',             subtitle: 'Download attack logs and security reports' }
+    };
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+
+      const page = document.getElementById('page-' + name);
+      if (page) page.classList.add('active');
+
+      // Mark correct sidebar button active
+      document.querySelectorAll('.sidebar-link').forEach(btn => {
+        if (btn.getAttribute('onclick') === `showPage('${name}')`) btn.classList.add('active');
+      });
+
+      const meta = pageMeta[name] || {};
+      document.getElementById('pageTitle').textContent = meta.title || '';
+      document.getElementById('pageSubtitle').textContent = meta.subtitle || '';
+
+      // Invalidate map size when switching to map tab
+      if (name === 'map' && window.attackMap && window.attackMap.map) {
+        setTimeout(() => window.attackMap.map.invalidateSize(), 50);
+      }
+      if (name === 'heatmap') loadHeatmap();
+      if (name === 'sessions') loadSessions();
+      if (name === 'geoheat') loadGeoHeat();
+      if (name === 'settings') loadNotifSettings();
+      if (name === 'export') loadExportPage();
+    }
+
+    /* ── Panic modal ── */
+    function openPanicModal() {
+      document.getElementById('panicModal').classList.add('open');
+    }
+
+    function closePanicModal() {
+      document.getElementById('panicModal').classList.remove('open');
+    }
+
+    async function confirmPanic() {
+      const btn = document.getElementById('panicConfirmBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Activating...';
+      await activatePanicMode();
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Yes, Activate Panic`;
+      closePanicModal();
+    }
+
+    // Close modal on overlay click
+    document.getElementById('panicModal').addEventListener('click', function(e) {
+      if (e.target === this) closePanicModal();
+    });
+
+    /* ── Sidebar user info ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      if (user.name) {
+        const av = document.getElementById('sidebarAvatar');
+        const nm = document.getElementById('sidebarName');
+        const em = document.getElementById('sidebarEmail');
+        if (av) av.textContent = user.name.charAt(0).toUpperCase();
+        if (nm) nm.textContent = user.name;
+        if (em) em.textContent = user.email || '';
+      }
+    });
+  </script>
 </body>
 </html>

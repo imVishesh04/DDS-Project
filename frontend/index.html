@@ -3,48 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DDS - Digital Defence System | Advanced Cybersecurity Platform</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>DDS — Digital Defence System</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
-  <nav class="navbar">
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
     <div class="nav-container">
-      <div class="logo">
+      <a href="index.html" class="logo">
         <span class="logo-icon">🛡️</span>
         <span class="logo-text">DDS</span>
-      </div>
+      </a>
       <ul class="nav-menu">
         <li><a href="#home">Home</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="login.html" class="btn-nav">Login</a></li>
-        <li><a href="register.html" class="btn-primary">Get Started</a></li>
+        <li><a href="login.html" class="btn-nav">Sign In</a></li>
+        <li><a href="register.html" class="btn-nav btn-primary-nav">Get Started</a></li>
       </ul>
     </div>
   </nav>
 
+  <!-- Hero -->
   <section id="home" class="hero">
     <div class="hero-content">
-      <div class="hero-badge">🔒 Enterprise-Grade Security</div>
+      <div class="hero-badge">🔒 Enterprise-Grade Security Platform</div>
       <h1 class="hero-title">
-        Protect Your Digital Identity with
-        <span class="gradient-text">DDS</span>
+        Protect Your Digital Identity<br>with <span class="gradient-text">DDS</span>
       </h1>
       <p class="hero-subtitle">
-        Advanced AI-powered threat detection system that monitors suspicious login activities
-        and provides instant security response with our revolutionary panic button feature.
+        AI-powered threat detection that monitors suspicious login activities and provides
+        instant security response with real-time alerts and global panic lockdown.
       </p>
       <div class="hero-buttons">
-        <a href="register.html" class="btn-hero-primary">Start Free Trial</a>
-        <a href="#features" class="btn-hero-secondary">Learn More</a>
+        <a href="register.html" class="btn-hero-primary">Start Free Trial →</a>
+        <a href="#features" class="btn-hero-secondary">See Features</a>
       </div>
       <div class="hero-stats">
         <div class="stat-item">
-          <div class="stat-number">90%</div>
+          <div class="stat-number">99%</div>
           <div class="stat-label">Threat Detection</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">&lt;5s</div>
+          <div class="stat-number">&lt;1s</div>
           <div class="stat-label">Response Time</div>
         </div>
         <div class="stat-item">
@@ -55,60 +57,52 @@
     </div>
   </section>
 
+  <!-- Features -->
   <section id="features" class="features">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">Capabilities</span>
         <h2 class="section-title">Advanced Security Features</h2>
-        <p class="section-subtitle">Comprehensive protection powered by artificial intelligence</p>
+        <p class="section-subtitle">Comprehensive protection powered by artificial intelligence and real-time analysis.</p>
       </div>
-      
       <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon">🔍</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">🔍</div>
           <h3>Real-Time Threat Detection</h3>
-          <p>AI-powered system monitors every login attempt and detects suspicious activities instantly.</p>
+          <p>AI-powered system monitors every login attempt and detects suspicious activities instantly across all devices.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">🚨</div>
-          <h3>Panic Button</h3>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">🚨</div>
+          <h3>Global Panic Button</h3>
           <p>One-click emergency lockdown that terminates all sessions and secures your account immediately.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">📊</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">📊</div>
           <h3>AI Risk Scoring</h3>
           <p>Intelligent risk assessment engine that calculates threat levels based on multiple security factors.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">🌍</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">🌍</div>
           <h3>Live Attack Map</h3>
-          <div class="feature-icon">🔔</div>
-          <h3>Instant Alerts</h3>
-          <p>Real-time notifications for every security event with detailed threat information.</p>
+          <p>Geolocation-based visualization of all security threats with real-time animated markers.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">📝</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">🔔</div>
+          <h3>Instant Alerts</h3>
+          <p>Real-time cross-device notifications for every security event with detailed threat information.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">📝</div>
           <h3>Attack Logging</h3>
           <p>Comprehensive audit trail of all security events with detailed forensic information.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">🔐</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">🔐</div>
           <h3>Multi-Layer Protection</h3>
-          <p>JWT authentication, bcrypt encryption, and advanced session management.</p>
+          <p>JWT authentication, bcrypt encryption, IP blocking, and advanced session management.</p>
         </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">⚡</div>
-          <h3>Lightning Fast</h3>
-          <p>Sub-second response times with Socket.IO powered real-time communication.</p>
-        </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">📱</div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">📱</div>
           <h3>Device Tracking</h3>
           <p>Monitor and manage all devices accessing your account with detailed fingerprinting.</p>
         </div>
@@ -116,11 +110,13 @@
     </div>
   </section>
 
+  <!-- About -->
   <section id="about" class="about">
     <div class="container">
       <div class="about-content">
-        <div class="about-text">
-          <h2 class="section-title">About DDS</h2>
+        <div class="about-text reveal">
+          <span class="section-eyebrow">About DDS</span>
+          <h2 class="section-title" style="text-align:left; margin-bottom:1rem;">Next-Generation Cyber Defense</h2>
           <p class="about-description">
             Digital Defence System (DDS) is a next-generation cybersecurity platform designed to protect
             users from sophisticated cyber attacks. Our AI-powered threat detection engine analyzes login
@@ -130,28 +126,14 @@
             With our revolutionary panic button feature, users can instantly lock down their accounts
             during an active attack, terminating all sessions and invalidating access tokens in real-time.
           </p>
-          
           <div class="about-features">
-            <div class="about-feature-item">
-              <span class="check-icon">✓</span>
-              <span>Brute Force Attack Detection</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="check-icon">✓</span>
-              <span>Unknown Device Identification</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="check-icon">✓</span>
-              <span>Suspicious IP Monitoring</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="check-icon">✓</span>
-              <span>Geolocation Tracking</span>
-            </div>
+            <div class="about-feature-item"><span class="check-icon">✓</span><span>Brute Force Attack Detection</span></div>
+            <div class="about-feature-item"><span class="check-icon">✓</span><span>Unknown Device Identification</span></div>
+            <div class="about-feature-item"><span class="check-icon">✓</span><span>Suspicious IP Monitoring</span></div>
+            <div class="about-feature-item"><span class="check-icon">✓</span><span>Geolocation Tracking</span></div>
           </div>
         </div>
-        
-        <div class="about-visual">
+        <div class="about-visual reveal">
           <div class="security-dashboard-preview">
             <div class="preview-header">
               <div class="preview-dot"></div>
@@ -160,15 +142,15 @@
             </div>
             <div class="preview-content">
               <div class="preview-stat">
-                <div class="preview-label">Risk Score</div>
-                <div class="preview-value">0</div>
+                <span class="preview-label">Risk Score</span>
+                <span class="preview-value">0</span>
               </div>
               <div class="preview-stat">
-                <div class="preview-label">Status</div>
-                <div class="preview-value green">SECURE</div>
+                <span class="preview-label">Status</span>
+                <span class="preview-value green">SECURE</span>
               </div>
               <div class="preview-alert">
-                <span class="alert-icon">🛡️</span>
+                <span>🛡️</span>
                 <span>All systems protected</span>
               </div>
             </div>
@@ -178,11 +160,12 @@
     </div>
   </section>
 
+  <!-- CTA -->
   <section class="cta">
     <div class="container">
       <div class="cta-content">
         <h2 class="cta-title">Ready to Secure Your Digital Life?</h2>
-        <p class="cta-subtitle">Join thousands of users protecting their accounts with DDS</p>
+        <p class="cta-subtitle">Join users protecting their accounts with enterprise-grade security.</p>
         <div class="cta-buttons">
           <a href="register.html" class="btn-cta-primary">Create Free Account</a>
           <a href="login.html" class="btn-cta-secondary">Sign In</a>
@@ -191,57 +174,79 @@
     </div>
   </section>
 
+  <!-- Footer -->
   <footer class="footer">
     <div class="container">
       <div class="footer-content">
         <div class="footer-brand">
-          <div class="logo">
+          <div class="logo" style="color:white;">
             <span class="logo-icon">🛡️</span>
             <span class="logo-text">DDS</span>
           </div>
           <p class="footer-tagline">Digital Defence System</p>
-          <p class="footer-description">Enterprise-grade cybersecurity for everyone</p>
+          <p class="footer-description">Enterprise-grade cybersecurity for everyone.</p>
         </div>
-        
-        <div class="footer-links">
-          <div class="footer-column">
-            <h4>Product</h4>
-            <ul>
-              <li><a href="#features">Features</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="dashboard.html">Dashboard</a></li>
-            </ul>
-          </div>
-          
-          <div class="footer-column">
-            <h4>Security</h4>
-            <ul>
-              <li><a href="#">Threat Detection</a></li>
-              <li><a href="#">Risk Assessment</a></li>
-              <li><a href="#">Attack Logs</a></li>
-            </ul>
-          </div>
-          
-          <div class="footer-column">
-            <h4>Support</h4>
-            <ul>
-              <li><a href="#">Documentation</a></li>
-              <li><a href="#">Help Center</a></li>
-              <li><a href="#">Contact Us</a></li>
-            </ul>
-          </div>
+        <div class="footer-column">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4>Security</h4>
+          <ul>
+            <li><a href="#">Threat Detection</a></li>
+            <li><a href="#">Risk Assessment</a></li>
+            <li><a href="#">Attack Logs</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
         </div>
       </div>
-      
       <div class="footer-bottom">
-        <p>&copy; 2024 DDS - Digital Defence System. All rights reserved.</p>
-        <div class="footer-social">
-          <span>Built with ❤️ for cybersecurity</span>
-        </div>
+        <p>© 2024 DDS — Digital Defence System. All rights reserved.</p>
+        <p>Built for cybersecurity enthusiasts.</p>
       </div>
     </div>
   </footer>
 
   <script src="js/auth.js"></script>
+  <script>
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Active nav + scroll shadow
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-menu a[href^="#"]');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+      navLinks.forEach(l => {
+        l.classList.remove('active');
+        if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+      });
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
 </body>
 </html>

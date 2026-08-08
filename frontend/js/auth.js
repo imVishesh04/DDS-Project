@@ -381,6 +381,7 @@ async function authenticatedRequest(url, options = {}) {
       throw new Error('Unauthorized');
     }
     
+    // 403 locked — still return response, let caller handle it
     return response;
   } catch (error) {
     console.error('Request error:', error);

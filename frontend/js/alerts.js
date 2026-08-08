@@ -1,75 +1,47 @@
 // Enhanced Alerts Manager with Real-time Notifications
 class AlertsManager {
-  constructor(containerId) {
+  constructor(containerId, secondaryContainerId) {
     this.container = document.getElementById(containerId);
+    this.secondary = secondaryContainerId ? document.getElementById(secondaryContainerId) : null;
     this.alerts = [];
     this.maxAlerts = 50;
   }
 
   addAlert(alert) {
     const alertElement = this.createAlertElement(alert);
-    
-    if (this.container) {
-      const emptyState = this.container.querySelector('.empty-state');
-      if (emptyState) {
-        this.container.innerHTML = '';
-      }
-      
-      this.container.insertBefore(alertElement, this.container.firstChild);
-      
-      // Animate in
-      setTimeout(() => {
-        alertElement.style.opacity = '1';
-        alertElement.style.transform = 'translateX(0)';
-      }, 10);
-      
-      // Keep only max alerts
-      const allAlerts = this.container.querySelectorAll('.alert-item');
-      if (allAlerts.length > this.maxAlerts) {
-        allAlerts[allAlerts.length - 1].remove();
-      }
-    }
-    
+    this._insertInto(this.container, alertElement);
+    if (this.secondary) this._insertInto(this.secondary, this.createAlertElement(alert));
+
     this.alerts.unshift(alert);
-    if (this.alerts.length > this.maxAlerts) {
-      this.alerts.pop();
-    }
-    
-    // Play sound for critical alerts
-    if (alert.riskLevel === 'critical' || alert.riskLevel === 'high') {
-      this.playAlertSound();
-    }
+    if (this.alerts.length > this.maxAlerts) this.alerts.pop();
+
+    if (alert.riskLevel === 'critical' || alert.riskLevel === 'high') this.playAlertSound();
+  }
+
+  _insertInto(container, el) {
+    if (!container) return;
+    const empty = container.querySelector('.empty-state');
+    if (empty) container.innerHTML = '';
+    container.insertBefore(el, container.firstChild);
+    const all = container.querySelectorAll('.alert-item');
+    if (all.length > this.maxAlerts) all[all.length - 1].remove();
   }
 
   createAlertElement(alert) {
     const div = document.createElement('div');
     div.className = `alert-item ${alert.riskLevel || 'medium'}`;
-    div.style.cssText = `
-      opacity: 0;
-      transform: translateX(-20px);
-      transition: all 0.3s ease;
-    `;
-    
+
     const timestamp = new Date(alert.timestamp).toLocaleString();
     const location = alert.location || 'Unknown';
-    const icon = this.getRiskIcon(alert.riskLevel);
-    
+
     div.innerHTML = `
       <div class="alert-header">
-        <div class="alert-icon">${icon}</div>
-        <div class="alert-content">
-          <div class="alert-title">${alert.message}</div>
-          <div class="alert-meta">
-            <span>📧 ${alert.email || 'Unknown'}</span>
-            <span>🌐 ${alert.ip || 'Unknown'}</span>
-            <span>📍 ${location}</span>
-            <span>🕒 ${timestamp}</span>
-          </div>
-        </div>
-        <div class="alert-badge ${alert.riskLevel}">${(alert.riskLevel || 'medium').toUpperCase()}</div>
+        <div class="alert-title">${alert.message}</div>
+        <div class="alert-time">${timestamp}</div>
       </div>
+      <div class="alert-details">${alert.email || ''} &bull; ${alert.ip || ''} &bull; ${location}</div>
     `;
-    
+
     return div;
   }
 

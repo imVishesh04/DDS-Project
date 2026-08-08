@@ -1,126 +1,157 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register - DDS</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/auth-premium.css">
+  <title>Create Account — DDS</title>
+  <link rel="stylesheet" href="css/auth-premium.css?v=3">
 </head>
 <body class="auth-page">
-  <div class="auth-container">
-    <div class="auth-box">
-      <div class="auth-header">
-        <div class="logo-large">
-          <span class="logo-icon">🛡️</span>
-          <span class="logo-text">DDS</span>
-        </div>
-        <h2>Create Account</h2>
-        <p>Start protecting your digital identity today</p>
-      </div>
-      
-      <form id="registerForm" class="auth-form">
-        <div class="form-group">
-          <label for="name">Full Name</label>
-          <input 
-            type="text" 
-            id="name" 
-            placeholder="Enter your full name" 
-            required
-            autocomplete="name"
-          >
-        </div>
-        
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            placeholder="Enter your email" 
-            required
-            autocomplete="email"
-          >
-        </div>
-        
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input 
-            type="password" 
-            id="password" 
-            placeholder="Create a strong password" 
-            required
-            autocomplete="new-password"
-            minlength="6"
-          >
-          <small class="form-hint">Minimum 6 characters</small>
-        </div>
-        
-        <div class="form-group">
-          <label for="confirmPassword">Confirm Password</label>
-          <input 
-            type="password" 
-            id="confirmPassword" 
-            placeholder="Confirm your password" 
-            required
-            autocomplete="new-password"
-          >
-        </div>
-        
-        <div class="form-options">
-          <label class="checkbox-label">
-            <input type="checkbox" id="terms" required>
-            <span>I agree to the Terms of Service and Privacy Policy</span>
-          </label>
-        </div>
-        
-        <button type="submit" class="btn-submit" id="registerBtn">
-          <span class="btn-text">Create Account</span>
-          <span class="btn-loader" style="display:none;">
-            <span class="loader"></span>
-          </span>
-        </button>
-        
-        <div id="message" class="message"></div>
-      </form>
-      
-      <div class="auth-footer">
-        <p>Already have an account? <a href="login.html" class="link-primary">Sign in</a></p>
-        <p><a href="index.html" class="link">← Back to home</a></p>
-      </div>
+
+  <!-- ── LEFT: Form ── -->
+  <div class="auth-box">
+    <a href="index.html" class="auth-back">← Back to home</a>
+
+    <div class="logo-large">
+      <span class="logo-icon">🛡</span>
+      <span class="logo-text">DDS</span>
     </div>
-    
-    <div class="auth-visual">
-      <div class="visual-content">
-        <h3>🛡️ Why Choose DDS?</h3>
-        <p>Advanced security features to protect your account</p>
-        <div class="security-features">
-          <div class="security-item">
-            <span class="security-icon">🔍</span>
-            <span>AI Threat Detection</span>
+
+    <div class="auth-header">
+      <h2>Create your account</h2>
+      <p>Start protecting your digital identity today</p>
+    </div>
+
+    <form id="registerForm" class="auth-form" autocomplete="on">
+
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="name" placeholder="John Doe" required autocomplete="name">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉</span>
+          <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="password" id="password" placeholder="Create a strong password" required autocomplete="new-password" minlength="6">
+          <button type="button" class="toggle-password" onclick="togglePwd('password', this)">Show</button>
+        </div>
+        <span class="form-hint">Minimum 6 characters</span>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="password" id="confirmPassword" placeholder="Re-enter your password" required autocomplete="new-password">
+          <button type="button" class="toggle-password" onclick="togglePwd('confirmPassword', this)">Show</button>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="checkbox-label">
+          <input type="checkbox" id="terms" required>
+          <span>I agree to the <a href="#" class="link-primary">Terms of Service</a></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-submit" id="registerBtn">
+        <span class="btn-text">Create Account</span>
+        <span class="btn-loader" style="display:none;"><span class="loader"></span></span>
+      </button>
+
+      <div id="message" class="message"></div>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>Already have an account? <a href="login.html" class="link-primary">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Visual ── -->
+  <div class="auth-visual">
+    <div class="visual-content">
+      <div class="visual-badge">
+        <span class="visual-badge-dot"></span>
+        Enterprise Security Platform
+      </div>
+
+      <h3>Why choose DDS?</h3>
+      <p>Advanced AI-powered protection that keeps your account safe from sophisticated attacks — 24/7.</p>
+
+      <div class="security-features">
+        <div class="security-item">
+          <div class="security-item-icon blue">🔍</div>
+          <div class="security-item-text">
+            <div class="security-item-title">AI Threat Detection</div>
+            <div class="security-item-desc">Real-time analysis of every login attempt</div>
           </div>
-          <div class="security-item">
-            <span class="security-icon">🚨</span>
-            <span>Instant Panic Button</span>
+        </div>
+        <div class="security-item">
+          <div class="security-item-icon purple">⚡</div>
+          <div class="security-item-text">
+            <div class="security-item-title">Instant Panic Lockdown</div>
+            <div class="security-item-desc">One click to terminate all active sessions</div>
           </div>
-          <div class="security-item">
-            <span class="security-icon">📊</span>
-            <span>Risk Score Monitoring</span>
+        </div>
+        <div class="security-item">
+          <div class="security-item-icon green">📊</div>
+          <div class="security-item-text">
+            <div class="security-item-title">Risk Score Engine</div>
+            <div class="security-item-desc">Intelligent threat level assessment</div>
           </div>
-          <div class="security-item">
-            <span class="security-icon">🌍</span>
-            <span>Live Attack Map</span>
+        </div>
+        <div class="security-item">
+          <div class="security-item-icon orange">🌍</div>
+          <div class="security-item-text">
+            <div class="security-item-title">Live Attack Map</div>
+            <div class="security-item-desc">Geolocation-based threat visualization</div>
           </div>
+        </div>
+      </div>
+
+      <div class="visual-stats">
+        <div class="visual-stat">
+          <div class="visual-stat-value">99%</div>
+          <div class="visual-stat-label">Detection Rate</div>
+        </div>
+        <div class="visual-stat">
+          <div class="visual-stat-value">&lt;1s</div>
+          <div class="visual-stat-label">Response Time</div>
+        </div>
+        <div class="visual-stat">
+          <div class="visual-stat-value">24/7</div>
+          <div class="visual-stat-label">Monitoring</div>
         </div>
       </div>
     </div>
   </div>
-  
+
   <script src="js/auth.js"></script>
   <script>
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    document.getElementById('registerForm').addEventListener('submit', async e => {
       e.preventDefault();
       await handleRegister();
     });
+
+    function togglePwd(id, btn) {
+      const input = document.getElementById(id);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    }
   </script>
 </body>
 </html>
